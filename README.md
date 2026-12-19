@@ -29,3 +29,5 @@ Dot 跑完一轮就停住了？如果你已经交代好下一步，可以让这�
 ## 发布新版本
 
 更新 `manifest.json` 里的版本号并提交。给公开分支对应的提交打上同版本标签，例如 `v1.3.2`，然后推送标签。GitHub Actions 会校验版本号，把扩展文件打成 ZIP 并上传到同名 Release。
+
+如果需要给已推送的标签补跑，打开 Actions 里的 **Package extension**，点击 **Run workflow** 并填写版本标签。
