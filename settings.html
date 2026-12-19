@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Dot 自动继续设置</title>
+  <link rel="stylesheet" href="settings.css">
+  <script src="settings.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>话术设置</h1>
+    <form>
+      <label for="message">自动发送的内容</label>
+      <input id="message" type="text" placeholder="继续" aria-describedby="default-hint" disabled>
+      <p id="default-hint">留空并保存，恢复默认「继续」。</p>
+      <footer>
+        <output role="status" aria-live="polite"></output>
+        <button type="submit" disabled>保存</button>
+      </footer>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+#dot-auto-continue-panel {
+  color-scheme: dark;
+  position: fixed;
+  right: 16px;
+  bottom: 80px;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 32px);
+  padding: 5px;
+  border: 1px solid #373c53;
+  border-radius: 11px;
+  background: #1c2030;
+  color: #f4f5fd;
+  box-shadow: 0 3px 12px #0e102450;
+  font: 12px/1.4 system-ui, "Microsoft YaHei UI", sans-serif;
+}
+
+#dot-auto-continue-panel :is(button, input) {
+  box-sizing: border-box;
+  min-height: 27px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #2c3145;
+  color: inherit;
+  font: inherit;
+}
+
+#dot-auto-continue-panel button {
+  padding: 2px 8px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#dot-auto-continue-panel button[aria-pressed="true"] { background: #b7b8ff; color: #222050; }
+#dot-auto-continue-panel input { width: 39px; padding: 1px 3px; text-align: center; }
+#dot-auto-continue-panel span { padding-right: 4px; color: #c1c6da; font-variant-numeric: tabular-nums; }
+#dot-auto-continue-panel :is(button, input):focus-visible { outline: 2px solid #b7b8ff; outline-offset: 1px; }
