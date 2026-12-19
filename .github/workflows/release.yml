@@ -1,0 +1,50 @@
+name: Package extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: extension-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build extension ZIP
+        run: python3 scripts/package-extension.py "$RELEASE_TAG" "$RUNNER_TEMP/dot-auto-continue-$RELEASE_TAG.zip"
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="dot-auto-continue-$RELEASE_TAG.zip"
+          package="$RUNNER_TEMP/$name"
+          digest="sha256:$(sha256sum "$package" | cut -d ' ' -f 1)"
+
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
+              --jq ".assets[] | select(.name == \"$name\") | .digest // \"unknown\"")
+            if [[ "$existing" == "$digest" ]]; then
+              echo "The release already has the verified ZIP."
+            elif [[ -z "$existing" ]]; then
+              gh release upload "$RELEASE_TAG" "$package" --repo "$GITHUB_REPOSITORY"
+            else
+              echo "::error::The release already has a ZIP with a different or unknown digest."
+              exit 1
+            fi
+          else
+            gh release create "$RELEASE_TAG" "$package" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --title "Dot 自动继续 $RELEASE_TAG" \
+              --notes "下载 $name 并解压。在 Chrome 或 Edge 的扩展管理页开启开发者模式，点「加载已解压的扩展程序」，选择包含 manifest.json 的目录。"
+          fi

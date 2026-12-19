@@ -4,7 +4,7 @@ Dot 跑完一轮就停住了？如果你已经交代好下一步，可以让这�
 
 ## 装上就能用
 
-1. 下载并解压本仓库，找到包含 `manifest.json` 的文件夹。
+1. 从 [GitHub Releases](https://github.com/ddddyyyy/dot-auto-continue/releases) 下载 `dot-auto-continue-v版本号.zip` 并解压，找到包含 `manifest.json` 的文件夹。
 2. 在 Chrome 打开 `chrome://extensions`，在 Edge 打开 `edge://extensions`，打开「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选择刚才的文件夹。
 4. 刷新 ChatGPT 的 Dot 对话页。右下角看到「自动继续：关」，就装好了。
@@ -25,3 +25,7 @@ Dot 跑完一轮就停住了？如果你已经交代好下一步，可以让这�
 - ChatGPT 改版可能影响状态识别。反馈时可以带上扩展版本、浏览器版本、面板状态和复现步骤。
 
 扩展通过 `chatgpt.com` 页面识别 Dot 的状态，并使用浏览器本地存储保存话术和次数设置，无需配置 API 密钥。
+
+## 发布新版本
+
+更新 `manifest.json` 里的版本号并提交。给公开分支对应的提交打上同版本标签，例如 `v1.3.2`，然后推送标签。GitHub Actions 会校验版本号，把扩展文件打成 ZIP 并上传到同名 Release。
