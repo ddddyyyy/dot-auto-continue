@@ -541,6 +541,29 @@
     return false;
   };
 
+  const hasStreamingReply = (editor) => {
+    const root = getMainRoot();
+    const turnSelector = "article[data-message-id][data-dot-quote-author], [data-message-author-role]";
+    const turns = root.querySelectorAll(turnSelector);
+    const latest = turns[turns.length - 1];
+    const composer = getComposerContainer(editor);
+    const streaming = '[data-is-streaming="true"], [data-streaming="true"], .result-streaming';
+
+    // aria-busy 也用于附件预览等控件，只信任最新回复本身的忙碌状态。
+    for (const el of root.querySelectorAll(`${streaming}, [aria-busy="true"]`)) {
+      if (el.closest('nav, aside, [aria-hidden="true"]') || !isShown(el)) continue;
+      if (composer?.contains(el) && (!latest || !composer.contains(latest))) continue;
+      const turn = el.closest(turnSelector);
+      if (turn) {
+        if (turn !== latest) continue;
+        const role = turn.getAttribute("data-message-author-role");
+        if (role ? role !== "assistant" : !isDotReply(turn)) continue;
+      }
+      if (el === latest || el.matches(streaming)) return true;
+    }
+    return false;
+  };
+
   const getRunningReason = (editor, ignoreTextChange = false, ignoreActivity = false) => {
     if (hasLoadingShimmer(editor)) return "状态提示";
     if (hasPendingStatusPill(editor)) return "等待条";
@@ -548,10 +571,7 @@
     if (isDecorativePlaying()) return "dot动画";
     if (isDotAvatarAnimating(editor)) return "头像动画";
 
-    const streamingEl = document.querySelector(
-      '[data-is-streaming="true"], [data-streaming="true"], .result-streaming, [aria-busy="true"]'
-    );
-    if (isVisible(streamingEl)) return "输出中";
+    if (hasStreamingReply(editor)) return "输出中";
 
     // 正在输入的提示条出现，说明 Dot 正在处理
     const typing = document.querySelector(".typing-indicator");
