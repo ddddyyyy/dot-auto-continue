@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dot 自动继续",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "description": "Dot 跑完一轮并空闲满 10 秒后，自动发送你设置的话术，默认是“继续”。默认关闭，最多发送 10 次，可调整次数。",
   "permissions": ["storage"],
   "action": {

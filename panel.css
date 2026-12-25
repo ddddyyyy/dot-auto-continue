@@ -1,8 +1,10 @@
 #dot-auto-continue-panel {
   color-scheme: dark;
   position: fixed;
+  width: max-content;
+  box-sizing: border-box;
   right: 16px;
-  bottom: 80px;
+  bottom: min(80px, 20vh);
   z-index: 999999;
   display: flex;
   align-items: center;
@@ -39,3 +41,19 @@
 #dot-auto-continue-panel input { width: 39px; padding: 1px 3px; text-align: center; }
 #dot-auto-continue-panel span { padding-right: 4px; color: #c1c6da; font-variant-numeric: tabular-nums; }
 #dot-auto-continue-panel :is(button, input):focus-visible { outline: 2px solid #b7b8ff; outline-offset: 1px; }
+
+#dot-auto-continue-panel .dot-panel-grip {
+  flex: 0 0 18px;
+  align-self: stretch;
+  min-height: 27px;
+  border-radius: 5px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background: radial-gradient(circle, #a8afca 1.2px, transparent 1.5px) center / 6px 6px;
+  padding: 4px 3px;
+  background-clip: content-box;
+  box-sizing: border-box;
+}
+#dot-auto-continue-panel .dot-panel-grip:hover { background-color: #404862; }
+#dot-auto-continue-panel .dot-panel-grip:active { cursor: grabbing; }

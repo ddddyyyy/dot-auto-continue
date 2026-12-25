@@ -60,8 +60,54 @@
   maxInput.setAttribute("aria-label", maxInput.title);
 
   const statusEl = document.createElement("span");
-  panel.append(toggleBtn, maxInput, statusEl);
+  const grip = document.createElement("div");
+  grip.className = "dot-panel-grip";
+  grip.title = "拖动移动浮窗，双击恢复默认位置";
+  panel.append(grip, toggleBtn, maxInput, statusEl);
   document.body.appendChild(panel);
+
+  // 保存可移动范围内的相对位置，让贴边的面板在窗口和状态文字变化时仍然可见。
+  let position = null;
+  let drag = null;
+  const bounds = () => ({
+    x: Math.max(0, document.documentElement.clientWidth - panel.offsetWidth),
+    y: Math.max(0, document.documentElement.clientHeight - panel.offsetHeight),
+  });
+  const placePanel = () => {
+    if (!position) return;
+    const limit = bounds();
+    panel.style.inset = `${position.y * limit.y}px auto auto ${position.x * limit.x}px`;
+  };
+  const sizeObserver = new ResizeObserver(placePanel);
+  sizeObserver.observe(panel);
+  window.addEventListener("resize", placePanel);
+
+  grip.addEventListener("pointerdown", (event) => {
+    if (drag || event.button !== 0 || !event.isPrimary) return;
+    const rect = panel.getBoundingClientRect();
+    grip.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+  });
+  const fraction = (value, limit) => limit ? Math.min(1, Math.max(0, value / limit)) : 0;
+  grip.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== drag?.id) return;
+    const limit = bounds();
+    position = {
+      x: fraction(event.clientX - drag.dx, limit.x),
+      y: fraction(event.clientY - drag.dy, limit.y),
+    };
+    placePanel();
+  });
+  grip.addEventListener("lostpointercapture", (event) => {
+    if (event.pointerId !== drag?.id) return;
+    drag = null;
+    if (position) chrome.storage?.local.set({ panelPosition: position });
+  });
+  grip.addEventListener("dblclick", () => {
+    position = null;
+    panel.style.removeProperty("inset");
+    chrome.storage?.local.remove("panelPosition");
+  });
 
   const reachedLimit = () => maxRounds > 0 && rounds >= maxRounds;
 
@@ -77,7 +123,7 @@
     if (statusEl.textContent !== statusLabel) statusEl.textContent = statusLabel;
   };
 
-  chrome.storage?.local.get(["maxRounds", "autoMessage"], (res) => {
+  chrome.storage?.local.get(["maxRounds", "autoMessage", "panelPosition"], (res) => {
     if (chrome.runtime?.lastError || !res) return;
     if (Number.isInteger(res.maxRounds) && res.maxRounds >= 0) {
       maxRounds = res.maxRounds;
@@ -86,7 +132,13 @@
     }
     if (typeof res.autoMessage === "string") {
       autoMessage = res.autoMessage.trim() || DEFAULT_MESSAGE;
-      messageInput.value = autoMessage;
+    }
+    const saved = res.panelPosition;
+    if (!drag && !position && saved && [saved.x, saved.y].every(
+      (n) => Number.isFinite(n) && n >= 0 && n <= 1
+    )) {
+      position = saved;
+      placePanel();
     }
   });
 
@@ -849,6 +901,8 @@
     // 面板已被移除（例如脚本被重新注入）时，停掉这个旧实例的定时器
     if (!panel.isConnected) {
       clearInterval(timer);
+      sizeObserver.disconnect();
+      window.removeEventListener("resize", placePanel);
       activityObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       releaseDraft(true);
